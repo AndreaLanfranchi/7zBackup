@@ -689,6 +689,8 @@ Function Complete-Archiving ($warningItems) {
 
 		# .NET calls, not Get-Item / Remove-Item: this loop runs once per archived item
 		$path = [System.IO.Path]::Combine($BkRootDir, $entry)
+		# Without long path support a file path of 260 characters or more is reported as missing (see Invoke-FolderScan)
+		If(($path.Length -ge 260) -and !([System.IO.File]::Exists($path))) { $path = "\\?\" + $path }
 		If([System.IO.File]::Exists($path) -or [System.IO.Directory]::Exists($path)) {
 			Try {
 				$attributes = [System.IO.File]::GetAttributes($path)
@@ -903,8 +905,15 @@ Function Invoke-FolderScan ($thisFolder, $pendingFolders) {
 	# directory is not the PowerShell location. An access error fails the whole folder, as before
 	$childItems = @()
 	$childItemsScanError = $null
-	Try { $childItems = @(([System.IO.DirectoryInfo]([System.IO.Path]::Combine($BkRootDir, $thisFolder.RelativeName))).GetFileSystemInfos()) }
+	$folderPath = [System.IO.Path]::Combine($BkRootDir, $thisFolder.RelativeName)
+	Try { $childItems = @(([System.IO.DirectoryInfo]$folderPath).GetFileSystemInfos()) }
 	Catch { $childItemsScanError = $_.Exception.GetBaseException() }
+	# Without long path support Windows reports a path of 258 characters or more as not found: the \\?\ prefix
+	# lifts the limit. Only as a second try, old .NET path handling rejects the prefix: the first error is kept
+	If($childItemsScanError -and ($folderPath.Length -ge 258)) {
+		Try { $childItems = @(([System.IO.DirectoryInfo]("\\?\" + $folderPath)).GetFileSystemInfos()); $childItemsScanError = $null }
+		Catch {}
+	}
 	If($childItemsScanError) {
 		Add-ScanException $childItemsScanError $thisFolder.RealName
 	}
