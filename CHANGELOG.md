@@ -3,6 +3,10 @@
 Changes to 7zBackup.ps1, newest version first. Categories: Bug, Feat (feature), Code, Speed, Sec (security),
 Ui (user interface). Some old entries use Minor or New, or have no category.
 
+## Unreleased
+
+- Bug: On systems without long path support, folders were left out of the backup, with a DirectoryNotFoundException, when their path through the work drive link (X:\~xxxx\alias\...) was 258 characters or more. The scan now lists them with the \\?\ prefix. After archiving, "move" and --clearbit use it too for files with a path of 260 characters or more: they were archived but not deleted or cleared
+
 ## 2.4.1-Stable (2026-10-17, Anlan)
 
 - Ui: The archiving progress line reads "Progress 45% - 1,50 MiB" (was "45% - Archive Size 1,50 MiB so far ..."). Without a percent (7-Zip 9) it keeps "Archive Size ... so far ..."
