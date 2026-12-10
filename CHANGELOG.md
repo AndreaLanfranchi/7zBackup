@@ -3,7 +3,7 @@
 Changes to 7zBackup.ps1, newest version first. Categories: Bug, Feat (feature), Code, Speed, Sec (security),
 Ui (user interface). Some old entries use Minor or New, or have no category.
 
-## Unreleased
+## 2.4.3-Stable (2026-12-10, Anlan)
 
 - Bug: No progress percent while archiving with 7-Zip 26.05: the -bd switch silences it there. -bd is passed only to 7-Zip older than 15
 
