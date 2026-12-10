@@ -2254,13 +2254,15 @@ Function Write-SelectionStats {
 Function Get-SevenZipArguments ([string]$destFile) {
 	$arguments = @("a", "-ssw", "-slp")												# Add and update, archive files open for writing, large memory pages
 	If((Test-Variable "BkArchiveCompression") -And ($BkArchiveType -ne "tar")) { $arguments += "-mx$BkArchiveCompression" }
-	# Charset for list files and for console input/output (password input, output decoding) is UTF-8. -bd disables the progress indicator
-	$arguments += "-scsUTF-8", "-sccUTF-8", "-bd"
+	# Charset for list files and for console input/output (password input, output decoding) is UTF-8
+	$arguments += "-scsUTF-8", "-sccUTF-8"
 
 	# If 7zip is beyond version 9.2 then add some more switches
 	If ([int]$MyContext.SevenZBinVersionInfo.Major -ge 15) {
 		$arguments += "-bb1", "-bsp1", "-bso1", "-bse2"
 		If($BkArchiveType -eq "7z") { $arguments += "-mtm=on", "-mtc=on", "-mta=on" }		# Store modified, creation and access timestamps
+	} Else {
+		$arguments += "-bd"																# No progress indicator. Newer 7-Zip: it would silence -bsp1 too
 	}
 
 	# Control Threading
