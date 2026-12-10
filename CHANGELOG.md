@@ -3,7 +3,7 @@
 Changes to 7zBackup.ps1, newest version first. Categories: Bug, Feat (feature), Code, Speed, Sec (security),
 Ui (user interface). Some old entries use Minor or New, or have no category.
 
-## Unreleased
+## 2.4.2-Stable (2026-12-10, Anlan)
 
 - Bug: On systems without long path support, folders were left out of the backup, with a DirectoryNotFoundException, when their path through the work drive link (X:\~xxxx\alias\...) was 258 characters or more. The scan now lists them with the \\?\ prefix. After archiving, "move" and --clearbit use it too for files with a path of 260 characters or more: they were archived but not deleted or cleared
 
